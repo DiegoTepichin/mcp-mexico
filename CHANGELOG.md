@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- `evals/classify.py` sorts every failed answer of the tools arm into one class (no call, wrong tool, wrong arguments, misread, arithmetic or unknown) with explicit rules and no LLM. `python -m evals report` prints a table per model and the reason for each failure. Each question in `evals/questions.json` now lists the arguments a correct call sends. On the saved runs, 18 of 21 failures with tools were misreads and 3 wrong arguments; details in `docs/truth-gap.md`.
+
 ## [1.0.0] - 2026-11-27
 
 First stable version: from here on, tool names, arguments and result fields only change in compatible ways until 2.0. It includes everything listed under 0.2.0, which was prepared but not published to PyPI.
@@ -67,6 +73,7 @@ First release.
 - `get_uma` and `get_isr_table`, offline, for 2020–2026.
 - Every result names its official source.
 
+[Unreleased]: https://github.com/DiegoTepichin/mcp-mexico/compare/v1.0.0...HEAD
 [1.0.0]: https://github.com/DiegoTepichin/mcp-mexico/compare/v0.1.3...v1.0.0
 [0.1.3]: https://github.com/DiegoTepichin/mcp-mexico/releases/tag/v0.1.3
 [0.1.2]: https://github.com/DiegoTepichin/mcp-mexico/releases/tag/v0.1.2

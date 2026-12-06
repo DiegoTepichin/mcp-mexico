@@ -30,6 +30,47 @@ What the run shows:
 - **With tools, the lookups work.** Both models called the right tool first on all 18 questions. Of the 14 FIX, rate, inflation and UMA questions, llama3.2:3b answered all 14 correctly and qwen2.5:1.5b 12 (it misread the monthly inflation figure as 2.9 instead of 0.29, and gave the daily UMA for a monthly question).
 - **The ISR questions failed for both models even with the tool.** The server returns the whole bracket table; the model has to choose the bracket for the income and read its fixed fee or rate. Both models picked the wrong row, and qwen2.5:1.5b also asked for the wrong year. A tool that computes the tax for an income would remove that step; it is not part of this release.
 
+## Where the failures with tools happened
+
+Giving a model the right tool is not enough. [`evals/classify.py`](../evals/classify.py) puts every failed answer of the tools arm into one class, with explicit rules and no LLM. The rules run in this order and the first one that holds wins:
+
+1. **No call:** the model called no tool.
+2. **Wrong tool:** it never called the tool the question needs.
+3. **Wrong arguments:** no call to that tool had the expected arguments. Each question lists them in `questions.json` (`arguments`). `2025`, `"2025"` and `2025.0` count as the same, extra arguments are ignored, and an argument left out matches only when the tool's default is the expected value.
+4. **Misread:** the right call returned the answer, but the reported figure is the answer rounded or truncated, the answer or another value of the result with the decimal point moved, or another value of the result (another field or another row).
+5. **Arithmetic:** the figure is one operation (+, −, ×, ÷, or × then ÷ 100) on two numbers from the tool result or the question.
+6. **Unknown:** anything else, including a right call that returned an error and an answer with no figure.
+
+Both saved runs together have 21 failed answers with tools:
+
+| Class | Current run | First run (`prompt-v1`) | Total |
+|---|---|---|---|
+| No call | 0 | 0 | 0 |
+| Wrong tool | 0 | 0 | 0 |
+| Wrong arguments | 3 | 0 | 3 |
+| Misread | 7 | 11 | 18 |
+| Arithmetic | 0 | 0 | 0 |
+| Unknown | 0 | 0 | 0 |
+| **Failed with tools** | **10** | **11** | **21** |
+
+- **Every failed answer called the right tool.** None of the 21 failures is a missing or wrong tool call.
+- **Wrong arguments (3):** qwen2.5:1.5b sent `year: null` on three ISR questions and got the 2026 table instead of the 2024 or 2025 one.
+- **Misread (18):**
+  - 7 rounded or truncated the right figure, all in the first run, before the prompt said not to round (17.6338 reported as 17).
+  - 9 reported another value from the result. Most were the wrong ISR row: llama3.2:3b gave the fee or rate of the last row three times and the upper instead of the lower limit once, in both runs. qwen2.5:1.5b gave the daily UMA for a monthly question.
+  - 2 moved the decimal point: qwen2.5:1.5b answered 2.9 for 0.29, and 160,186.24, the last row's fee of 1,601,862.46 with the point moved.
+- **No arithmetic failures:** none of the 18 questions asks for a computation, since every answer is a value the tool returns. The class is there for questions that would need one.
+
+**Checked by hand.** I read the 21 failed conversations and labelled them before writing the rules. All 21 classes agree, but one reason does not. llama3.2:3b wrote the last row's fee as "$117.912.32", with dots as thousands separators, and the reply parser read it as 32. The rules therefore report "32: another value in the tool result": the class is right, the evidence shown is not. In 2 of the 3 wrong-argument cases the model also misread the wrong table (16 instead of 30, 0.01 instead of 31,236.50). The rules report only the first failure in that chain.
+
+Limits of the classification:
+
+- The order of the rules decides which class wins when two apply.
+- "Another value in the tool result" can match by coincidence when the figure is small. For example, 32 is also an ISR rate.
+- The arithmetic rule tries every pair of numbers and could also match by chance. It found nothing here.
+
+`uv run python -m evals report` prints the classification with the reason for each failure; add `--results evals/results/prompt-v1` for the first run.
+
 ## Method
 
 - **Questions:** [`evals/questions.json`](../evals/questions.json), 18 questions in Spanish across five topics. Each has the official figure, a tolerance, the source and the date it was verified.
