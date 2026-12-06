@@ -12,6 +12,8 @@ class Question(BaseModel, frozen=True):
     id: str
     topic: str
     tool: str
+    arguments: dict[str, str | int]
+    """What a correct call to `tool` sends; used to classify failures."""
     question: str
     answer: float
     tolerance: float

@@ -8,7 +8,7 @@ from pathlib import Path
 from mcp import Client
 
 from evals.questions import load_questions
-from evals.report import load_results, save_results, summary_table
+from evals.report import classification_table, load_results, save_results, summary_table
 from evals.runner import ChatClient, Mode, Outcome, run
 from mcp_mexico.server import build_server
 
@@ -21,7 +21,10 @@ def main(argv: list[str] | None = None) -> int:
     logging.getLogger("httpx").setLevel(logging.WARNING)
     args = _parser().parse_args(argv)
     if args.command == "report":
-        print(summary_table(load_results(args.results), load_questions()))
+        results, questions = load_results(args.results), load_questions()
+        print(summary_table(results, questions))
+        print("\nWhy the answers with tools failed:\n")
+        print(classification_table(results, questions))
         return 0
     asyncio.run(_run(args))
     return 0

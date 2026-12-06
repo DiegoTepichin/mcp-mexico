@@ -5,6 +5,7 @@ from pathlib import Path
 
 from pydantic import TypeAdapter
 
+from evals.classify import FailureClass, classify
 from evals.questions import Question
 from evals.runner import Mode, Outcome, Result
 
@@ -67,4 +68,39 @@ def _topic_table(results: Sequence[Result], topics: dict[str, str]) -> str:
             right = sum(1 for r in rows if r.outcome is Outcome.CORRECT)
             cells.append(f"{right}/{len(rows)}" if rows else "-")
         lines.append(f"| {topic} | " + " | ".join(cells) + " |")
+    return "\n".join(lines)
+
+
+def classification_table(results: Sequence[Result], questions: Sequence[Question]) -> str:
+    """Failure classes per model for the tools arm, then one line per failure."""
+    by_id = {question.id: question for question in questions}
+    failures = [
+        (result, classification)
+        for result in results
+        if (classification := classify(result, by_id[result.question_id])) is not None
+    ]
+    header = [
+        "Model",
+        "Failures with tools",
+        *(c.value.replace("_", " ").capitalize() for c in FailureClass),
+    ]
+    lines = ["| " + " | ".join(header) + " |", "|" + "---|" * len(header)]
+    for model in sorted({result.model for result, _ in failures}):
+        counts = Counter(c.failure for r, c in failures if r.model == model)
+        cells = [model, str(counts.total()), *(str(counts[c]) for c in FailureClass)]
+        lines.append("| " + " | ".join(cells) + " |")
+    lines += ["", "| Model | Question | Class | Detail |", "|---|---|---|---|"]
+    lines += [
+        f"| {r.model} | {r.question_id} | {c.failure.value} | {c.detail} |" for r, c in failures
+    ]
+    unclassified = sum(
+        1 for r in results if r.mode is Mode.PLAIN and r.outcome is not Outcome.CORRECT
+    )
+    if unclassified:
+        noun = "failure" if unclassified == 1 else "failures"
+        verb = "is" if unclassified == 1 else "are"
+        lines += [
+            "",
+            f"{unclassified} {noun} without tools {verb} not classified: no tool was offered.",
+        ]
     return "\n".join(lines)
