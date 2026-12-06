@@ -8,6 +8,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 - `evals/classify.py` sorts every failed answer of the tools arm into one class (no call, wrong tool, wrong arguments, misread, arithmetic or unknown) with explicit rules and no LLM. `python -m evals report` prints a table per model and the reason for each failure. Each question in `evals/questions.json` now lists the arguments a correct call sends. On the saved runs, 18 of 21 failures with tools were misreads and 3 wrong arguments; details in `docs/truth-gap.md`.
 
+### Fixed
+
+- The README (EN / ES) and `docs/truth-gap.md` said that both models failed the ISR questions by picking the wrong row. That holds for llama3.2:3b; qwen2.5:1.5b failed three of the four first by asking for the wrong year.
+
 ## [1.0.0] - 2026-11-27
 
 First stable version: from here on, tool names, arguments and result fields only change in compatible ways until 2.0. It includes everything listed under 0.2.0, which was prepared but not published to PyPI.

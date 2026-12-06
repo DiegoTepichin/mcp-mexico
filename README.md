@@ -87,7 +87,7 @@ Ask your assistant:
 
 ## Does it help?
 
-In a run of three small local models (1 to 3 billion parameters) on 18 questions about official figures, none answered a single one correctly from memory. With this server, llama3.2:3b answered 14 of 18 correctly and qwen2.5:1.5b 12 of 18; all four ISR questions failed for both, because they must pick the right row of the bracket table. One run, small models, exact figures: read the [method and limits](https://github.com/DiegoTepichin/mcp-mexico/blob/main/docs/truth-gap.md) before quoting it.
+In a run of three small local models (1 to 3 billion parameters) on 18 questions about official figures, none answered a single one correctly from memory. With this server, llama3.2:3b answered 14 of 18 correctly and qwen2.5:1.5b 12 of 18; all four ISR questions failed for both: llama3.2:3b read the wrong row or field of the bracket table, and qwen2.5:1.5b first asked for the wrong year in three of them (it left `year` empty and got the 2026 table). One run, small models, exact figures: read the [method and limits](https://github.com/DiegoTepichin/mcp-mexico/blob/main/docs/truth-gap.md) before quoting it.
 
 ## Stability
 

@@ -85,7 +85,7 @@ Pregúntale a tu asistente:
 
 ## ¿Sirve?
 
-En una corrida con tres modelos locales pequeños (de 1 a 3 mil millones de parámetros) y 18 preguntas sobre cifras oficiales, ninguno acertó una sola de memoria. Con este servidor, llama3.2:3b acertó 14 de 18 y qwen2.5:1.5b 12 de 18; las cuatro preguntas de ISR fallaron en ambos porque deben elegir el renglón correcto de la tabla. Una corrida, modelos pequeños, cifras exactas: lee el [método y los límites](docs/truth-gap.md) (en inglés) antes de citarlo.
+En una corrida con tres modelos locales pequeños (de 1 a 3 mil millones de parámetros) y 18 preguntas sobre cifras oficiales, ninguno acertó una sola de memoria. Con este servidor, llama3.2:3b acertó 14 de 18 y qwen2.5:1.5b 12 de 18; las cuatro preguntas de ISR fallaron en ambos: llama3.2:3b leyó el renglón o el campo equivocado de la tabla, y qwen2.5:1.5b pidió primero el año equivocado en tres de ellas (dejó `year` vacío y recibió la tabla de 2026). Una corrida, modelos pequeños, cifras exactas: lee el [método y los límites](docs/truth-gap.md) (en inglés) antes de citarlo.
 
 ## Estabilidad
 

@@ -28,7 +28,7 @@ What the run shows:
 
 - **Without tools, none of the three got a single figure right.** Asked for the FIX on 14 March 2025 (19.8693), gemma3:1b answered 13.8, llama3.2:3b answered 198573 and qwen2.5:1.5b answered 19.9555. The "no answer" cases were refusals such as "I have no updated information on the UMA for 2025".
 - **With tools, the lookups work.** Both models called the right tool first on all 18 questions. Of the 14 FIX, rate, inflation and UMA questions, llama3.2:3b answered all 14 correctly and qwen2.5:1.5b 12 (it misread the monthly inflation figure as 2.9 instead of 0.29, and gave the daily UMA for a monthly question).
-- **The ISR questions failed for both models even with the tool.** The server returns the whole bracket table; the model has to choose the bracket for the income and read its fixed fee or rate. Both models picked the wrong row, and qwen2.5:1.5b also asked for the wrong year. A tool that computes the tax for an income would remove that step; it is not part of this release.
+- **The ISR questions failed for both models even with the tool.** The server returns the whole bracket table; the model has to choose the bracket for the income and read its fixed fee or rate. llama3.2:3b read the wrong row or field in all four. qwen2.5:1.5b left `year` empty in three of them and got the 2026 table; in the fourth it moved the decimal point of the last row's fee (see [where the failures happened](#where-the-failures-with-tools-happened)). A tool that computes the tax for an income would remove that step; it is not part of this release.
 
 ## Where the failures with tools happened
 
